@@ -9,7 +9,7 @@ databases:
 
 services:
   - type: web
-    name: gestor-financeiro
+    name: fyzer
     runtime: docker
     dockerfilePath: ./Dockerfile
     plan: free
