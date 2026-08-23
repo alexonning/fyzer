@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.env*
+data
+devlog.txt
+.playwright-cli
+npm-debug.log*
+README.md

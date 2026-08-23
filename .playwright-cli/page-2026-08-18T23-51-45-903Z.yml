@@ -1,0 +1,23 @@
+- main [ref=e2]:
+  - generic [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: R$
+      - heading "Gestor Financeiro" [level=1] [ref=e7]
+      - paragraph [ref=e8]: Acesse sua conta para continuar
+    - generic [ref=e9]:
+      - generic [ref=e10]:
+        - generic [ref=e11]: Usuário
+        - textbox "Usuário" [ref=e12]:
+          - /placeholder: admin ou membro
+      - generic [ref=e13]:
+        - generic [ref=e14]: Senha
+        - textbox "Senha" [ref=e15]:
+          - /placeholder: ••••••••
+      - button "Entrar" [ref=e16] [cursor=pointer]
+    - generic [ref=e17]:
+      - paragraph [ref=e18]:
+        - strong [ref=e19]: admin
+        - text: / admin123
+      - paragraph [ref=e20]:
+        - strong [ref=e21]: membro
+        - text: / membro123

@@ -1,0 +1,37 @@
+▲ Next.js 16.3.1 (Turbopack)
+- Local:         http://localhost:9999
+- Network:       http://192.168.1.13:9999
+✓ Ready in 886ms
+✓ Running next.config.ts took 80ms
+
+⚠ Blocked cross-origin request to Next.js dev resource /_next/hmr from "192.168.1.13".
+Cross-origin access to Next.js dev resources is blocked by default for safety.
+
+To allow this host in development, add it to "allowedDevOrigins" in next.config.js and restart the dev server:
+
+// next.config.js
+module.exports = {
+  allowedDevOrigins: ['192.168.1.13'],
+}
+
+Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins
+ GET /login 200 in 629ms (next.js: 361ms, application-code: 268ms)
+ GET /login 200 in 66ms (next.js: 10ms, application-code: 56ms)
+ POST /login 303 in 209ms (next.js: 8ms, application-code: 201ms)
+ GET / 200 in 415ms (next.js: 87ms, application-code: 328ms)
+⚠ Blocked cross-origin request to Next.js dev resource /_next/static/chunks/node_modules_next_dist_20wefz_._.js from "192.168.1.13".
+Cross-origin access to Next.js dev resources is blocked by default for safety.
+
+To allow this host in development, add it to "allowedDevOrigins" in next.config.js and restart the dev server:
+
+// next.config.js
+module.exports = {
+  allowedDevOrigins: ['192.168.1.13'],
+}
+
+Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins
+ GET /lancamentos 200 in 897ms (next.js: 789ms, application-code: 108ms)
+ GET /lancamentos 200 in 107ms (next.js: 10ms, application-code: 98ms)
+ GET /proximos 200 in 484ms (next.js: 350ms, application-code: 134ms)
+ GET /configuracoes 200 in 504ms (next.js: 386ms, application-code: 118ms)
+ GET / 200 in 103ms (next.js: 9ms, application-code: 94ms)
