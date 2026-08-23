@@ -46,6 +46,23 @@ CREATE TABLE IF NOT EXISTS settings (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS tags (
+  id         SERIAL PRIMARY KEY,
+  name       TEXT NOT NULL CHECK (char_length(name) BETWEEN 1 AND 24),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Um lançamento pode levar várias tags; apagar a tag só desfaz o vínculo.
+CREATE TABLE IF NOT EXISTS movement_tags (
+  movement_id INTEGER NOT NULL REFERENCES movements(id) ON DELETE CASCADE,
+  tag_id      INTEGER NOT NULL REFERENCES tags(id)      ON DELETE CASCADE,
+  PRIMARY KEY (movement_id, tag_id)
+);
+
+-- Nomes únicos sem diferenciar maiúsculas: "Casa" e "casa" seriam a mesma tag.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tags_name_lower ON tags (lower(name));
+
+CREATE INDEX IF NOT EXISTS idx_movement_tags_tag ON movement_tags(tag_id);
 CREATE INDEX IF NOT EXISTS idx_movements_user ON movements(user_id);
 CREATE INDEX IF NOT EXISTS idx_movements_due ON movements(due_date) WHERE due_date IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_movements_status ON movements(status);

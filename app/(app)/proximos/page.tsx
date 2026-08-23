@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
@@ -13,7 +14,10 @@ export const metadata: Metadata = { title: "Vencimentos" };
 type Pending = Record<string, unknown> & { _ds: string };
 
 export default async function ProximosPage() {
-  const user = (await getCurrentUser())!;
+  const user = await getCurrentUser();
+  // O layout também redireciona, mas layout e página renderizam em
+  // paralelo: sem esta guarda a página quebra antes do redirect valer.
+  if (!user) redirect("/login");
   const showOwner = (await getSettings()).box_mode === "shared";
   const canEdit = can(user, "edit_delete");
 

@@ -66,6 +66,37 @@ export function reminderDays(value: FormDataEntryValue | null): number | null {
   return Number(v);
 }
 
+/** Nome de etiqueta: curto, sem quebra de linha e sem virar parágrafo. */
+export function tagName(value: FormDataEntryValue | null): string {
+  const v = text(value, "um nome para a tag", { max: 24 });
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} .,&/+'-]*$/u.test(v)) {
+    throw new ValidationError(
+      "A tag aceita letras, números, espaço e os sinais . , & / + ' -"
+    );
+  }
+  return v;
+}
+
+/** Ids de tags marcadas no formulário: ignora vazios, remove repetidos e limita. */
+export function tagIds(values: FormDataEntryValue[]): number[] {
+  const ids = new Set<number>();
+  for (const value of values) {
+    const raw = String(value ?? "").trim();
+    if (!raw) continue;
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n <= 0) throw new ValidationError("Tag inválida.");
+    ids.add(n);
+  }
+  if (ids.size > MAX_TAGS_PER_MOVEMENT) {
+    throw new ValidationError(
+      `Escolha no máximo ${MAX_TAGS_PER_MOVEMENT} tags por lançamento.`
+    );
+  }
+  return [...ids];
+}
+
+export const MAX_TAGS_PER_MOVEMENT = 6;
+
 export function positiveId(value: FormDataEntryValue | null, field = "registro"): number {
   const n = Number(String(value ?? ""));
   if (!Number.isInteger(n) || n <= 0) throw new ValidationError(`${capitalize(field)} inválido.`);

@@ -3,9 +3,22 @@ import { getSettings, query, queryOne, type Row } from "./db";
 export type MovementFilters = {
   type?: "income" | "expense";
   status?: "paid" | "pending";
+  tagId?: number;
 };
 
 export type Scope = "all" | "self";
+
+/**
+ * Traz as tags junto do lançamento em uma consulta só: com dezenas de linhas na
+ * tela, buscar tag por tag seria um N+1 escondido.
+ */
+const TAGS_SUBQUERY = `COALESCE(
+  (SELECT json_agg(json_build_object('id', t.id, 'name', t.name) ORDER BY lower(t.name))
+     FROM movement_tags mt
+     JOIN tags t ON t.id = mt.tag_id
+    WHERE mt.movement_id = m.id),
+  '[]'::json
+) AS tags`;
 
 /**
  * No caixa compartilhado tudo soma; no individual cada usuário só enxerga —
@@ -37,6 +50,13 @@ function whereClause(
     params.push(filters.status);
     clauses.push(`m.status = $${params.length}`);
   }
+  if (filters.tagId) {
+    params.push(filters.tagId);
+    clauses.push(
+      `EXISTS (SELECT 1 FROM movement_tags mt
+                WHERE mt.movement_id = m.id AND mt.tag_id = $${params.length})`
+    );
+  }
 
   return {
     sql: clauses.length ? `WHERE ${clauses.join(" AND ")}` : "",
@@ -49,7 +69,7 @@ export async function listMovements(user: Row, filters: MovementFilters = {}) {
   const { sql, params } = whereClause(user, filters, scope);
 
   return query<Row>(
-    `SELECT m.*, u.name AS owner_name
+    `SELECT m.*, u.name AS owner_name, ${TAGS_SUBQUERY}
        FROM movements m
        LEFT JOIN users u ON u.id = m.user_id
        ${sql}
@@ -106,7 +126,7 @@ export async function pendingWithDueDate(user: Row) {
   const ownerClause = scope === "self" ? "AND m.user_id = $1" : "";
 
   return query<Row>(
-    `SELECT m.*, u.name AS owner_name
+    `SELECT m.*, u.name AS owner_name, ${TAGS_SUBQUERY}
        FROM movements m
        LEFT JOIN users u ON u.id = m.user_id
       WHERE m.status = 'pending'

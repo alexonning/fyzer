@@ -25,14 +25,14 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Gestor Financeiro",
-    template: "%s · Gestor Financeiro",
+    default: "Fyzer · Gestão Financeira",
+    template: "%s · Fyzer",
   },
   description:
     "Controle de rendas, despesas e vencimentos em um caixa compartilhado ou individual.",
-  applicationName: "Gestor Financeiro",
+  applicationName: "Fyzer",
   openGraph: {
-    title: "Gestor Financeiro",
+    title: "Fyzer · Gestão Financeira",
     description:
       "Controle de rendas, despesas e vencimentos em um caixa compartilhado ou individual.",
     locale: "pt_BR",

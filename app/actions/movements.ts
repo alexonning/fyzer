@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { query } from "@/lib/db";
+import { existingTagIds, query, transaction } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { canTouchMovement, getMovement } from "@/lib/movements";
@@ -15,6 +15,7 @@ import {
   oneOf,
   positiveId,
   reminderDays,
+  tagIds,
   text,
 } from "@/lib/validate";
 
@@ -60,25 +61,43 @@ export async function createMovement(prevState: unknown, formData: FormData) {
 
     const status = type === "expense" && dueDate && keepPending ? "pending" : "paid";
 
-    await query(
-      `INSERT INTO movements
-         (user_id, type, description, value_cents, category, date, due_date,
-          status, recurring, reminder_days, paid_date)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-      [
-        user.id,
-        type,
-        description,
-        value,
-        cat,
-        date,
-        dueDate,
-        status,
-        keepPending,
-        dueDate ? reminder : null,
-        status === "paid" ? new Date() : null,
-      ]
-    );
+    // Ids marcados no formulário, já sem repetidos e conferidos contra o banco:
+    // uma tag apagada entre abrir e enviar o formulário não invalida o resto.
+    const chosenTags = await existingTagIds(tagIds(formData.getAll("tags")));
+
+    // Lançamento e vínculos entram juntos: um erro no meio não deixa o
+    // movimento salvo sem as tags que a pessoa escolheu.
+    await transaction(async (client) => {
+      const inserted = await client.query<{ id: number }>(
+        `INSERT INTO movements
+           (user_id, type, description, value_cents, category, date, due_date,
+            status, recurring, reminder_days, paid_date)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+         RETURNING id`,
+        [
+          user.id,
+          type,
+          description,
+          value,
+          cat,
+          date,
+          dueDate,
+          status,
+          keepPending,
+          dueDate ? reminder : null,
+          status === "paid" ? new Date() : null,
+        ]
+      );
+
+      if (chosenTags.length > 0) {
+        await client.query(
+          `INSERT INTO movement_tags (movement_id, tag_id)
+           SELECT $1, unnest($2::int[])
+           ON CONFLICT DO NOTHING`,
+          [inserted.rows[0].id, chosenTags]
+        );
+      }
+    });
 
     revalidateAll();
     return { ok: true };

@@ -161,7 +161,7 @@ function fireBrowser(items: NotifItem[]) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   items.slice(0, 1).forEach((n) => {
     try {
-      new Notification("Gestor Financeiro", {
+      new Notification("Fyzer", {
         body: `${n.label}: ${n.description} · ${fmt(n.value_cents)}`,
         icon: "/icon.svg",
       });

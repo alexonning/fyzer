@@ -34,7 +34,7 @@ export default async function AppLayout({
 
         <footer className="relative z-[2] hidden sm:block w-full max-w-5xl mx-auto px-8 pb-10">
           <div className="pt-6 border-t border-[var(--line)] flex items-center justify-between t-meta">
-            <span>Gestor Financeiro · dados guardados localmente neste dispositivo</span>
+            <span>Fyzer · gestão financeira compartilhada</span>
             <span className="num">{new Date().getFullYear()}</span>
           </div>
         </footer>

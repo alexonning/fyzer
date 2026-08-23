@@ -501,6 +501,56 @@ input:checked + .switch::after {
   color: var(--fg-sec);
 }
 
+/* --- Tag selecionável: mesma silhueta do .chip, com estado de escolha --- */
+.tag-pick {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.32rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  color: var(--fg-sec);
+  background: var(--bg);
+  white-space: nowrap;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.tag-pick:hover {
+  border-color: var(--fg-ter);
+  color: var(--fg);
+}
+input:checked + .tag-pick {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+input:focus-visible + .tag-pick {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --- Tag como filtro: link com o mesmo peso visual do .tag-pick --- */
+.tag-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.32rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  color: var(--fg-sec);
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.tag-link:hover {
+  border-color: var(--fg-ter);
+  color: var(--fg);
+}
+.tag-link.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
 /* --- Marca --- */
 .mark {
   display: inline-flex;

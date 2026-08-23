@@ -1,7 +1,8 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { getSettings } from "@/lib/db";
+import { getSettings, listTags } from "@/lib/db";
 import { can } from "@/lib/permissions";
 import { listMovements, summary } from "@/lib/movements";
 import { formatBRL } from "@/lib/format";
@@ -16,11 +17,15 @@ function firstName(name: string) {
 }
 
 export default async function DashboardPage() {
-  const user = (await getCurrentUser())!;
-  const [settings, s, allRecent] = await Promise.all([
+  const user = await getCurrentUser();
+  // O layout também redireciona, mas layout e página renderizam em
+  // paralelo: sem esta guarda a página quebra antes do redirect valer.
+  if (!user) redirect("/login");
+  const [settings, s, allRecent, tags] = await Promise.all([
     getSettings(),
     summary(user),
     listMovements(user),
+    listTags(),
   ]);
   const recent = allRecent.slice(0, 6);
   const showOwner = settings.box_mode === "shared";
@@ -98,7 +103,7 @@ export default async function DashboardPage() {
       <UpcomingPanel canManage={canManage} />
 
       <section className="grid lg:grid-cols-2 gap-4 lg:gap-6 items-start">
-        <MovementForm canManage={canManage} />
+        <MovementForm canManage={canManage} tags={tags} />
 
         <div className="space-y-3">
           <div className="flex items-baseline justify-between px-1">

@@ -1,11 +1,14 @@
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { LogOut } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { getSettings, listUsers, query } from "@/lib/db";
+import { getSettings, listTagsWithUsage, listUsers, query } from "@/lib/db";
 import { can, isAdmin, userPermissions } from "@/lib/permissions";
+import type { TagWithUsage } from "@/lib/tags";
 import BoxMode from "@/components/BoxMode";
 import NotificationToggle from "@/components/NotificationToggle";
 import UsersPanel, { type ManagedUser } from "@/components/UsersPanel";
+import TagsPanel from "@/components/TagsPanel";
 import NewUserForm from "@/components/NewUserForm";
 import OwnPasswordForm from "@/components/OwnPasswordForm";
 import { logout } from "@/app/actions/auth";
@@ -14,11 +17,15 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Ajustes" };
 
 export default async function ConfiguracoesPage() {
-  const user = (await getCurrentUser())!;
+  const user = await getCurrentUser();
+  // O layout também redireciona, mas layout e página renderizam em
+  // paralelo: sem esta guarda a página quebra antes do redirect valer.
+  if (!user) redirect("/login");
   const settings = await getSettings();
   const admin = isAdmin(user);
 
   const managed: ManagedUser[] = admin ? await loadManagedUsers() : [];
+  const tags: TagWithUsage[] = admin ? await listTagsWithUsage() : [];
   const adminCount = managed.filter((u) => u.role === "admin" && u.active).length;
   const perms = userPermissions(user);
 
@@ -42,6 +49,7 @@ export default async function ConfiguracoesPage() {
             adminCount={adminCount}
           />
           <NewUserForm />
+          <TagsPanel tags={tags} />
         </>
       )}
 

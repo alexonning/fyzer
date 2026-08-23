@@ -17,7 +17,7 @@ export default function LoginForm({ showDemoHint }: { showDemoHint: boolean }) {
       <section className="hidden lg:flex flex-col justify-between p-14 bg-[var(--bg-sunken)] border-r border-[var(--line)]">
         <div className="flex items-center gap-2.5">
           <span className="mark w-8 h-8 text-[0.8rem]">R$</span>
-          <span className="t-title">Gestor Financeiro</span>
+          <span className="t-title">Fyzer</span>
         </div>
 
         <div className="max-w-[30rem]">
@@ -41,8 +41,8 @@ export default function LoginForm({ showDemoHint }: { showDemoHint: boolean }) {
             </dd>
           </div>
           <div>
-            <dt className="t-label mb-2">Dados</dt>
-            <dd className="text-[0.8125rem] font-semibold">No seu dispositivo</dd>
+            <dt className="t-label mb-2">Etiquetas</dt>
+            <dd className="text-[0.8125rem] font-semibold">Tags do administrador</dd>
           </div>
         </dl>
       </section>
@@ -52,7 +52,7 @@ export default function LoginForm({ showDemoHint }: { showDemoHint: boolean }) {
         <div className="w-full max-w-[22rem] rise">
           <div className="lg:hidden flex items-center gap-2.5 mb-10">
             <span className="mark w-9 h-9 text-[0.85rem]">R$</span>
-            <span className="t-title">Gestor Financeiro</span>
+            <span className="t-title">Fyzer</span>
           </div>
 
           <h2 className="text-[1.5rem] font-semibold tracking-[-0.03em]">Entrar</h2>

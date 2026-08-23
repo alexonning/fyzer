@@ -5,12 +5,16 @@ import { Plus, Minus } from "lucide-react";
 import { createMovement } from "@/app/actions/movements";
 import { CATEGORIES, REMINDER_OPTIONS } from "@/lib/constants";
 import { todayISO } from "@/lib/format";
+import { MAX_TAGS_PER_MOVEMENT } from "@/lib/validate";
+import type { Tag } from "@/lib/tags";
 
 export default function MovementForm({
   canManage,
+  tags,
   defaultOpen = true,
 }: {
   canManage: boolean;
+  tags: Tag[];
   defaultOpen?: boolean;
 }) {
   const [type, setType] = useState<"income" | "expense">("expense");
@@ -163,6 +167,31 @@ export default function MovementForm({
               <input id="due_date" name="due_date" type="date" className="input num" />
             </div>
           </div>
+
+          {tags.length > 0 && (
+            <fieldset>
+              <legend className="field-label">
+                Tags
+                <span className="font-normal text-[var(--fg-ter)]">
+                  {" "}
+                  · opcional, até {MAX_TAGS_PER_MOVEMENT}
+                </span>
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {tags.map((tag) => (
+                  <label key={tag.id} className="cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name="tags"
+                      value={tag.id}
+                      className="peer sr-only"
+                    />
+                    <span className="tag-pick">{tag.name}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           {type === "expense" && (
             <div className="rounded-[12px] border border-[var(--line)] bg-[var(--bg)] p-4 space-y-4">

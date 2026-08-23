@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Check, RotateCcw, Trash2, X } from "lucide-react";
 import { formatBRL, formatDate, dueStatus } from "@/lib/format";
 import { updateStatus, deleteMovement } from "@/app/actions/movements";
+import { tagsOf } from "@/lib/tags";
 
 export type MovementRowData = Record<string, unknown>;
 
@@ -23,6 +24,7 @@ export default function MovementRow({
   const due = m.due_date ? String(m.due_date) : null;
   const ds = dueStatus(due, status);
   const isIncome = type === "income";
+  const tags = tagsOf(m);
 
   return (
     <article className="card card-hover px-4 py-3.5 flex items-center gap-3.5">
@@ -64,6 +66,16 @@ export default function MovementRow({
             {due ? `venc. ${formatDate(due)}` : formatDate(String(m.date))}
           </span>
         </p>
+
+        {tags.length > 0 && (
+          <ul className="flex flex-wrap gap-1 mt-1.5">
+            {tags.map((tag) => (
+              <li key={tag.id}>
+                <span className="chip chip-quiet">{tag.name}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className="text-right shrink-0 flex items-center gap-3">

@@ -1,5 +1,6 @@
 import { Pool, type PoolClient, type QueryResultRow } from "pg";
 import { databaseSsl, databaseUrl } from "./env";
+import type { Tag, TagWithUsage } from "./tags";
 
 export type Row = Record<string, unknown>;
 
@@ -71,6 +72,42 @@ export async function listUsers() {
     `SELECT id, username, name, role, active, notify_enabled, permissions, created_at
      FROM users ORDER BY role DESC, lower(name) ASC`
   );
+}
+
+export async function listTags(): Promise<Tag[]> {
+  const rows = await query<{ id: number; name: string }>(
+    "SELECT id, name FROM tags ORDER BY lower(name) ASC"
+  );
+  return rows.map((t) => ({ id: Number(t.id), name: String(t.name) }));
+}
+
+export async function listTagsWithUsage(): Promise<TagWithUsage[]> {
+  const rows = await query<{ id: number; name: string; movements: string }>(
+    `SELECT t.id, t.name, COUNT(mt.movement_id)::text AS movements
+       FROM tags t
+       LEFT JOIN movement_tags mt ON mt.tag_id = t.id
+      GROUP BY t.id, t.name
+      ORDER BY lower(t.name) ASC`
+  );
+  return rows.map((t) => ({
+    id: Number(t.id),
+    name: String(t.name),
+    movements: Number(t.movements),
+  }));
+}
+
+/**
+ * Filtra ids vindos do formulário contra as tags que existem de fato. Deixar a
+ * chave estrangeira reclamar funcionaria, mas devolveria erro genérico — e um
+ * id inválido não deve derrubar o lançamento inteiro.
+ */
+export async function existingTagIds(ids: number[]): Promise<number[]> {
+  if (ids.length === 0) return [];
+  const rows = await query<{ id: number }>(
+    "SELECT id FROM tags WHERE id = ANY($1::int[])",
+    [ids]
+  );
+  return rows.map((r) => Number(r.id));
 }
 
 export async function getSettings(): Promise<Row> {

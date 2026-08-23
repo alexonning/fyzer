@@ -42,7 +42,7 @@ export default function NavBar({
           <div className="flex items-center gap-7 min-w-0">
             <Link href="/" className="flex items-center gap-2.5 shrink-0">
               <span className="mark w-8 h-8 text-[0.8rem]">R$</span>
-              <span className="t-title">Gestor</span>
+              <span className="t-title">Fyzer</span>
             </Link>
 
             <nav aria-label="Principal" className="hidden sm:flex items-center gap-0.5">
